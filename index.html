@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>バランスビーズ投入量計算</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<style>
+        body { font-family: Arial, sans-serif; background: #f8f8f8; padding: 20px; max-width: 600px; margin: auto; }
+        h1 { color: #004080; }
+        input, button { font-size: 1em; padding: 8px; margin: 10px 0; width: 100%; }
+        button { background: #004080; color: white; border: none; }
+        #result { margin-top: 20px; font-weight: bold; }
+        footer { margin-top: 40px; text-align: center; font-size: 0.9em; color: #666; }
+    
+#result { font-size: 1.5em; color: #004080; margin-top: 20px; }</style>
+</head>
+<body>
+<h1>バランスビーズ投入量計算</h1>
+<label>タイヤ幅（mm）</label>
+<input id="width" placeholder="例: 195"/>
+<label>扁平率（%）</label>
+<input id="aspect" placeholder="例: 65"/>
+<label>ホイール径（インチ）</label>
+<input id="rim" placeholder="例: 15"/>
+<button onclick="calculate()">計算する</button>
+<div id="result"></div>
+<footer>© 株式会社チップトップジャパン</footer>
+<script>
+        const tireMap = {"145/80R12": "3/4", "155/65R13": "3/4", "165/65R13": "3/4", "155/65R14": "3/4", "165/55R14": "3/4", "175/65R14": "3/4", "185/65R14": "3/4", "175/65R15": "3/4", "185/60R15": "3/4", "195/65R15": "3/4", "165/80R15": "3/4", "205/60R16": "1", "215/60R16": "1", "205/55R16": "1", "225/45R17": "1", "215/45R17": "1", "225/55R17": "1", "235/60R18": "1 1/2", "255/45R18": "1 1/2", "265/65R17": "1 1/2", "275/40R20": "2"};
+
+        function cupToGrams(cup) {
+            if (cup === "3/4") return 57;
+            if (cup.includes(" ")) {
+                let [whole, frac] = cup.split(" ");
+                let [num, den] = frac.split("/").map(Number);
+                return Math.round((parseInt(whole) + num / den) * 85);
+            } else if (cup.includes("/")) {
+                let [num, den] = cup.split("/").map(Number);
+                return Math.round((num / den) * 85);
+            } else {
+                return Math.round(parseFloat(cup) * 85);
+            }
+        }
+
+        function calculate() {
+            const w = parseFloat(document.getElementById("width").value);
+            const a = parseFloat(document.getElementById("aspect").value);
+            const r = parseFloat(document.getElementById("rim").value);
+
+            if (isNaN(w) || isNaN(a) || isNaN(r)) {
+                document.getElementById("result").innerText = "すべての項目を入力してください。";
+                return;
+            }
+
+            const sizeKey = `${w}/${a}R${r}`;
+
+            if (tireMap[sizeKey]) {
+                const cup = tireMap[sizeKey];
+                const grams = cupToGrams(cup);
+                document.getElementById("result").innerText = `推奨投入量：${cup}カップ（約${grams}g）`;
+            } else if (r <= 15) {
+                document.getElementById("result").innerText = "推奨投入量：3/4カップ（約57g）";
+            } else {
+                const outer = r * 25.4 + 2 * (w * a / 100);
+                const grams = Math.round(0.173 * outer);
+                let rawCups = grams / 85;
+let roundedCups = Math.ceil(rawCups * 2) / 2;
+let cups = (roundedCups % 1 === 0) ? `${roundedCups}` : `${Math.floor(roundedCups)} 1/2`;
+                document.getElementById("result").innerText = `推奨投入量（計算値）：${cups}カップ（約${grams}g）`;
+            }
+        }
+    </script>
+</body>
+</html>
